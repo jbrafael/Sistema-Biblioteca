@@ -8,8 +8,8 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    {{-- Apenas Admin e Bibliotecário podem ver os botões de adicionar --}}
-    @can('manage-library')
+    {{-- Validação via Policy: Pode criar? --}}
+    @can('create', App\Models\Book::class)
         <a href="{{ route('books.create.id') }}" class="btn btn-success mb-3"><i class="bi bi-plus"></i> Adicionar Livro (Com ID)</a>
         <a href="{{ route('books.create.select') }}" class="btn btn-primary mb-3"><i class="bi bi-plus"></i> Adicionar Livro (Com Select)</a>
     @endcan
@@ -34,12 +34,15 @@
                 <td>{{ $book->title }}</td>
                 <td>{{ $book->author->name }}</td>
                 <td>
-                    {{-- Visualizar é liberado para todos (Clientes, Admin, Bibliotecario) --}}
+                    {{-- Visualizar liberado para todos --}}
                     <a href="{{ route('books.show', $book->id) }}" class="btn btn-info btn-sm"><i class="bi bi-eye"></i> Visualizar</a>
                     
-                    {{-- Editar e Deletar escondidos de clientes --}}
-                    @can('manage-library')
+                    {{-- Validação via Policy: Pode atualizar ou deletar? --}}
+                    @can('update', $book)
                         <a href="{{ route('books.edit', $book->id) }}" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+                    @endcan
+                    
+                    @can('delete', $book)
                         <form action="{{ route('books.destroy', $book->id) }}" method="POST" style="display: inline;">
                             @csrf @method('DELETE')
                             <button class="btn btn-danger btn-sm" onclick="return confirm('Deseja excluir este livro?')"><i class="bi bi-trash"></i> Deletar</button>

@@ -30,26 +30,25 @@
 
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <!-- Left Side Of Navbar -->
-                  <ul class="navbar-nav me-auto">
-    @auth
-
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('books.index') }}">Livros</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('categories.index') }}">Categorias</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('authors.index') }}">Autores</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('publishers.index') }}">Editoras</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('users.index') }}">Usuários</a>
-        </li>
-    @endauth
-</ul>
+                    <ul class="navbar-nav me-auto">
+                        @auth
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('books.index') }}">Livros</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('categories.index') }}">Categorias</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('authors.index') }}">Autores</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('publishers.index') }}">Editoras</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('users.index') }}">Usuários</a>
+                            </li>
+                        @endauth
+                    </ul>
 
                     <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ms-auto">
@@ -76,7 +75,7 @@
                                     <a class="dropdown-item" href="{{ route('logout') }}"
                                        onclick="event.preventDefault();
                                                      document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
+                                        {{ __('Sair') }}
                                     </a>
 
                                     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
@@ -94,5 +93,6 @@
             @yield('content')
         </main>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

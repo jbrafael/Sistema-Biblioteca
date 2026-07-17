@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -20,33 +21,37 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+
+        Gate::authorize('updateRole', $user); 
+        
         return view('users.edit', compact('user'));
     }
 
-public function update(Request $request, User $user)
-{
-    $rules = [
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-    ];
+    public function update(Request $request, User $user)
+    {
+        Gate::authorize('updateRole', $user);
 
-    // Se for um admin alterando os dados, ele pode enviar o campo 'role'
-    if (auth()->user()->isAdmin()) {
-        $rules['role'] = 'required|in:admin,bibliotecario,cliente';
+     
+        $rules = [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'role' => 'required|in:admin,bibliotecario,cliente', 
+        ];
+
+        $request->validate($rules);
+        $user->update($request->all());
+
+        return redirect()->route('users.index')->with('success', 'Usuário atualizado com sucesso.');
     }
 
-    $request->validate($rules);
-    $user->update($request->all());
+    public function clearDebit(User $user)
+    {
 
-    return redirect()->route('users.index')->with('success', 'Usuário atualizado com sucesso.');
-}
+        if (auth()->user()->role === 'cliente') {
+            abort(403, 'Acesso não autorizado.');
+        }
 
-public function clearDebit(User $user)
-{
-    // Apenas Admin ou Bibliotecario podem zerar multa
-    if (auth()->user()->role === 'cliente') abort(403);
-
-    $user->update(['debit' => 0]);
-    return redirect()->route('users.show', $user)->with('success', 'O débito do usuário foi zerado com sucesso.');
-}
+        $user->update(['debit' => 0]);
+        return redirect()->route('users.show', $user)->with('success', 'O débito do usuário foi zerado com sucesso.');
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Models\Book;
 use App\Models\Publisher;
 use App\Models\Author;
@@ -18,14 +19,17 @@ class BookController extends Controller
         return view('books.index', compact('books'));
     }
 
-    // --- MÉTODOS PARA CRIAÇÃO COM ID MÚLTIPLO ---
     public function createWithId()
     {
+        Gate::authorize('create', Book::class);
+        
         return view('books.create-id');
     }
 
     public function storeWithId(Request $request)
     {
+        Gate::authorize('create', Book::class);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'publisher_id' => 'required|exists:publishers,id',
@@ -44,9 +48,10 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Livro criado com sucesso (via ID).');
     }
 
-    // --- MÉTODOS PARA CRIAÇÃO COM SELECT ---
     public function createWithSelect()
     {
+        Gate::authorize('create', Book::class);
+
         $publishers = Publisher::all();
         $authors = Author::all();
         $categories = Category::all();
@@ -55,6 +60,8 @@ class BookController extends Controller
 
     public function storeWithSelect(Request $request)
     {
+        Gate::authorize('create', Book::class);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'publisher_id' => 'required|exists:publishers,id',
@@ -73,13 +80,10 @@ class BookController extends Controller
         return redirect()->route('books.index')->with('success', 'Livro criado com sucesso (via Select).');
     }
 
-    // --- MÉTODOS COMUNS (EDIT, SHOW, UPDATE, DESTROY) ---
     public function show(Book $book)
     {
-        // Carrega as relações do livro
         $book->load(['author', 'publisher', 'category']);
         
-        // Carrega todos os usuários para o select do formulário de empréstimo
         $users = User::all(); 
         
         return view('books.show', compact('book', 'users'));
@@ -87,6 +91,8 @@ class BookController extends Controller
 
     public function edit(Book $book)
     {
+        Gate::authorize('update', $book);
+
         $publishers = Publisher::all();
         $authors = Author::all();
         $categories = Category::all();
@@ -95,6 +101,8 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book)
     {
+        Gate::authorize('update', $book);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'publisher_id' => 'required|exists:publishers,id',
@@ -118,6 +126,8 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        Gate::authorize('delete', $book);
+
         if ($book->cover_image) {
             Storage::disk('public')->delete($book->cover_image);
         }

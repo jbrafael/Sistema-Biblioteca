@@ -6,25 +6,30 @@
     <form action="{{ route('users.update', $user) }}" method="POST">
         @csrf
         @method('PUT')
+        
         <div class="mb-3">
             <label for="name" class="form-label">Nome</label>
-            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $user->name) }}" required>
-            @error('name')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
+            <input type="text" class="form-control" id="name" name="name" value="{{ old('name', $user->name) }}" required>
         </div>
+        
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', $user->email) }}" required>
-            @error('email')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
+            <input type="email" class="form-control" id="email" name="email" value="{{ old('email', $user->email) }}" required>
         </div>
-        <button type="submit" class="btn btn-success">Salvar</button>
+
+        {{-- Verifica na UserPolicy se o usuário logado tem permissão de alterar papéis --}}
+        @can('updateRole', $user)
+        <div class="mb-3">
+            <label for="role" class="form-label">Nível de Acesso (Papel)</label>
+            <select class="form-select" id="role" name="role" required>
+                <option value="cliente" {{ $user->role == 'cliente' ? 'selected' : '' }}>Cliente</option>
+                <option value="bibliotecario" {{ $user->role == 'bibliotecario' ? 'selected' : '' }}>Bibliotecário</option>
+                <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Administrador</option>
+            </select>
+        </div>
+        @endcan
+
+        <button type="submit" class="btn btn-success">Salvar Alterações</button>
         <a href="{{ route('users.index') }}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
